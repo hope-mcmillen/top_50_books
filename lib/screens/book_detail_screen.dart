@@ -4,10 +4,14 @@ import '../models/book.dart';
 
 class BookDetailScreen extends StatefulWidget {
   final Book book;
+  final int initialRating;
+  final ValueChanged<int> onRatingChanged;
 
   const BookDetailScreen({
     super.key,
     required this.book,
+    required this.initialRating,
+    required this.onRatingChanged,
   });
 
   @override
@@ -15,7 +19,13 @@ class BookDetailScreen extends StatefulWidget {
 }
 
 class _BookDetailScreenState extends State<BookDetailScreen> {
-  int userRating = 0;
+  late int userRating;
+
+  @override
+  void initState() {
+    super.initState();
+    userRating = widget.initialRating;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +77,6 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                 const SizedBox(width: 8),
                 Text(
                   'Goodreads Rating: ${book.rating.toStringAsFixed(2)} / 5',
-                  style: Theme.of(context).textTheme.titleMedium,
                 ),
               ],
             ),
@@ -83,12 +92,6 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
 
             const SizedBox(height: 12),
 
-            const Text(
-              'Tap a star to rate this book:',
-            ),
-
-            const SizedBox(height: 12),
-
             Row(
               children: List.generate(5, (index) {
                 final starNumber = index + 1;
@@ -98,6 +101,8 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                     setState(() {
                       userRating = starNumber;
                     });
+
+                    widget.onRatingChanged(starNumber);
                   },
                   iconSize: 38,
                   icon: Icon(
@@ -110,26 +115,10 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
               }),
             ),
 
-            const SizedBox(height: 8),
-
             if (userRating > 0)
               Text(
                 'You rated this book $userRating out of 5 stars.',
-                style: Theme.of(context).textTheme.titleMedium,
-              )
-            else
-              Text(
-                'You have not rated this book yet.',
-                style: Theme.of(context).textTheme.bodyMedium,
               ),
-
-            const SizedBox(height: 32),
-
-            Text(
-              'Ranked #${book.rank} on Goodreads’ '
-                  '“The 50 Greatest Books of All Time” list.',
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
           ],
         ),
       ),

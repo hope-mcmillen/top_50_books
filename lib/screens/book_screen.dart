@@ -14,6 +14,11 @@ class BooksScreen extends StatefulWidget {
 class _BooksScreenState extends State<BooksScreen> {
   String query = '';
 
+  // Stores each user's rating while the app remains open.
+  // Key = book rank
+  // Value = user's rating from 1 to 5
+  final Map<int, int> userRatings = {};
+
   List<Book> get filteredBooks {
     final search = query.trim().toLowerCase();
 
@@ -71,6 +76,9 @@ class _BooksScreenState extends State<BooksScreen> {
                 itemBuilder: (context, index) {
                   final book = books[index];
 
+                  final userRating =
+                      userRatings[book.rank] ?? 0;
+
                   return Card(
                     elevation: 0,
                     clipBehavior: Clip.antiAlias,
@@ -90,8 +98,36 @@ class _BooksScreenState extends State<BooksScreen> {
                       ),
                       subtitle: Padding(
                         padding: const EdgeInsets.only(top: 5),
-                        child: Text(
-                          '${book.author} • ★ ${book.rating.toStringAsFixed(2)}',
+                        child: Column(
+                          crossAxisAlignment:
+                          CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${book.author} • Goodreads ★ '
+                                  '${book.rating.toStringAsFixed(2)}',
+                            ),
+
+                            if (userRating > 0) ...[
+                              const SizedBox(height: 6),
+                              Row(
+                                children: [
+                                  const Text('Your rating: '),
+                                  ...List.generate(
+                                    5,
+                                        (starIndex) {
+                                      return Icon(
+                                        starIndex < userRating
+                                            ? Icons.star
+                                            : Icons.star_border,
+                                        size: 18,
+                                        color: Colors.amber,
+                                      );
+                                    },
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ],
                         ),
                       ),
                       trailing: const Icon(
@@ -102,6 +138,13 @@ class _BooksScreenState extends State<BooksScreen> {
                           MaterialPageRoute(
                             builder: (_) => BookDetailScreen(
                               book: book,
+                              initialRating:
+                              userRatings[book.rank] ?? 0,
+                              onRatingChanged: (rating) {
+                                setState(() {
+                                  userRatings[book.rank] = rating;
+                                });
+                              },
                             ),
                           ),
                         );
